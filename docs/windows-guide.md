@@ -1,4 +1,4 @@
-# Hanzi Lens for Windows — 0.3.0-beta.3
+# Hanzi Lens for Windows
 
 A background Chinese reading companion with compact lookup popups. Inspired by HanziKey; this is an independent project, not an official Windows port.
 
@@ -8,11 +8,13 @@ New to the project? Read [how the app works, from the beginning](app-explained.m
 
 Source: open [Web1000/Translate](https://github.com/Web1000/Translate), then **Code → Download ZIP**. Source downloads need the setup commands below; they do not include the compiled app or downloaded OCR models.
 
-Windows app: open [Actions → Windows desktop](https://github.com/Web1000/Translate/actions/workflows/windows.yml), choose the latest run for `main`, and download **Hanzi-Lens-Windows-x64** under **Artifacts**. Sign in to GitHub if prompted. Extract the artifact ZIP, quit any older copy, and launch the EXE. Use a run with a green **Success** result. The **Upload Windows download** step now runs only after every required check, including native Windows selection, passes.
+Windows app: download [Hanzi-Lens-Setup.exe](https://github.com/Web1000/Translate/releases/latest/download/Hanzi-Lens-Setup.exe) and open it. No GitHub account, administrator access, or Node.js is needed. To update, run the newer installer; settings and the language pack are kept. To remove the app, use **Windows Settings → Apps → Installed apps**.
+
+If you used the older portable EXE, quit it from the tray and delete the file. The installed app starts faster because it does not unpack itself on every launch.
 
 ## Try the Windows app
 
-Quit the previous version first using **Quit Hanzi Lens** in its tray menu, or press Ctrl+C in the terminal that started it. Closing Settings alone keeps the app running. Open `Hanzi Lens 0.3.0-beta.3.exe` from `dist/`. It is portable and unsigned; no Node.js installation is needed to use the executable.
+Open **Hanzi Lens** from the Start menu or desktop. Closing Settings alone keeps the app running in the tray. The app is not code-signed yet, so Windows may show a SmartScreen warning when you first open the installer.
 
 The main window contains **settings only**. Close it when you are done; Hanzi Lens keeps running in the system tray. Reopen Settings from the tray icon, or use its **Quit Hanzi Lens** menu item to stop the app and release its shortcuts.
 
@@ -49,7 +51,7 @@ The model stays loaded while enabled, including a warm-up generation at startup.
 
 Inputs over 2,000 characters are rejected with a clear popup message rather than silently shortened. Longer sentences are split into bounded chunks, with paragraph breaks retained. This small model is intended as a reading aid. It can make serious meaning errors, including negation, omitted clauses, currency, and context. A 30-case comparison reproduced the reported 交际 → “No, no, no” error with both the fast and reference Marian tokenizers. Argos zh-en 1.9 fixed that isolated word but introduced other serious errors, so it was not selected as a replacement. See [the comparison and raw results](translation-evaluation.md). Single-word dictionary routing prevents that particular generated-word failure; sentence translation quality remains limited. Decimal points are kept inside numbers rather than split into separate model inputs.
 
-Performance depends on CPU and RAM. There is no near-instant guarantee for all PCs, no established minimum RAM yet, and no claim that older hardware has been benchmarked. The included real-model smoke test measures loading, generation latency, and benchmark-process memory. Check `translation-benchmark.json` in a validated Windows artifact for measured results on the CI machine, not your own PC.
+Performance depends on CPU and RAM. There is no near-instant guarantee for all PCs, no established minimum RAM yet, and no claim that older hardware has been benchmarked. The included real-model smoke test measures loading, generation latency, and benchmark-process memory. Check the `translation-benchmark` artifact of a validated Windows run for measured results on the CI machine, not your own PC.
 
 All translation is free and local. The paid online translation option, API-key controls, and network request handler have been removed. Any encrypted key file left by an older version is removed at startup.
 
@@ -93,7 +95,7 @@ Validation coverage:
 
 In Linux cloud tasks, use `CHROMIUM_PATH=/usr/bin/chromium` for the browser/OCR tests. The Electron integration test can use `ELECTRON_TEST_HEADLESS=1 ELECTRON_TEST_NO_SANDBOX=1` and writable `XDG_CONFIG_HOME` / `XDG_CACHE_HOME`. Those overrides apply only to the restricted test container; the shipped app keeps its sandbox. `ELECTRON_APP_PATH` can point the integration test at an unpacked build.
 
-The Windows CI workflow includes the native checks, real-model checks, and a portable build. See VALIDATION.md for observed outcomes. Live Windows selection, tray behavior, global shortcuts, and monitor capture still need confirmation on a Windows desktop.
+The Windows CI workflow includes the native checks, real-model checks, and an installer build that is installed, launched, and uninstalled. See VALIDATION.md for observed outcomes. Live Windows selection, tray behavior, global shortcuts, and monitor capture still need confirmation on a Windows desktop.
 
 ### Testing while away from Windows
 
@@ -105,7 +107,7 @@ The [54-case Windows accuracy comparison](translation-quality.md) includes OPUS,
 
 ## Model validation
 
-`npm run test:translation -- --install` downloads a real pack, checks it, runs Simplified/Traditional translation cases, and writes `.cache/translation-benchmark.json`. Subsequent runs need no network while that pack remains installed. The Windows workflow requires this check and a packaged-app test with the real pack before uploading a candidate executable. It includes the measured report with the executable.
+`npm run test:translation -- --install` downloads a real pack, checks it, runs Simplified/Traditional translation cases, and writes `.cache/translation-benchmark.json`. Subsequent runs need no network while that pack remains installed. The Windows workflow requires this check and a packaged-app test with the real pack before uploading a candidate executable. It uploads the measured report as a separate artifact.
 
 The cloud machine may need the Hugging Face network allowlist enabled before this command can run. A missing pack or blocked host is an unrun real-model test, not a passing translation check. For the feature branch, CI also records outcomes in the generated `codex-validation-offline-translation` branch so the cloud session can inspect results through its available Git access.
 
@@ -116,6 +118,10 @@ npm.cmd run dist:win
 ```
 
 Build the Windows release on Windows or through the included Windows GitHub Actions workflow. The translation runtime has platform-specific native dependencies; a Linux cross-build is no longer the supported release path. The executable includes the CPU runtime, dictionary, OCR models, and selection helper. The translation language pack is downloaded separately. Signing remains a separate release task.
+
+## Release
+
+Raise `version` in `package.json` (and `package-lock.json`) and merge to `main`. Once every Windows check passes, the workflow publishes a GitHub release with `Hanzi-Lens-Setup.exe`. A version that already has a release is not published again.
 
 ## Privacy and limitations
 

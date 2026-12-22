@@ -4,6 +4,15 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { _electron: electron } = require('playwright');
+// waitForFunction does not await async predicates, so poll the settings here.
+async function settingsWhen(page, ready, timeoutMs = 30000) {
+  for (const deadline = Date.now() + timeoutMs; ;) {
+    const settings = await page.evaluate(() => window.hanzi.settings());
+    if (ready(settings)) return settings;
+    if (Date.now() > deadline) throw new Error('Settings did not reach the expected state.');
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}
 test('shortcuts produce only a compact popup; settings, capture, errors and persistence work', { timeout: 90000 }, async () => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'hanzi-lens-test-'));
   fs.writeFileSync(path.join(userData, 'translation-key'), 'obsolete-test-key');
@@ -20,7 +29,8 @@ test('shortcuts produce only a compact popup; settings, capture, errors and pers
     const page = await application.firstWindow();
     await page.waitForLoadState('domcontentloaded');
     assert.equal(fs.existsSync(path.join(userData, 'translation-key')), false);
-    const settings = await page.evaluate(() => window.hanzi.settings());
+    // The window opens before the dictionary finishes loading.
+    const settings = await settingsWhen(page, value => value.dictionaryEntries !== null);
     assert.ok(settings.dictionaryEntries > 100000);
     assert.equal(await page.locator('textarea').count(), 0);
     assert.equal(await page.locator('#api-key, #key-form').count(), 0);
@@ -72,7 +82,7 @@ test('shortcuts produce only a compact popup; settings, capture, errors and pers
     assert.equal(restoredClipboard.text, 'previous clipboard');
     assert.match(restoredClipboard.html, /<b>previous clipboard<\/b>/);
     if (process.env.ELECTRON_TEST_LANGUAGE_PACK) {
-      await page.waitForFunction(async () => (await window.hanzi.settings()).localTranslation.installed, null, { timeout: 30000 });
+      await settingsWhen(page, value => value.localTranslation.installed);
       const enabled = await page.evaluate(() => window.hanzi.saveSettings({ offlineTranslationEnabled: true }));
       assert.equal(enabled.offlineTranslationEnabled, true);
       try {

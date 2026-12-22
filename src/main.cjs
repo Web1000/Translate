@@ -9,17 +9,26 @@ const { LocalTranslator } = require('./local-translator.cjs');
 const { utilityWorker } = require('./utility-worker.cjs');
 const selection = require('./selection.cjs');
 const { defaults, validatePreferences, registerShortcuts } = require('./preferences.cjs');
-let main, popup, overlay, tray, workerPromise, dictionary, preferences = { ...defaults };
+let main, popup, overlay, tray, workerPromise, dictionary, dictionaryLoaded = false, preferences = { ...defaults };
 let captureBusy = false, ocrBusy = false, selectionBusy = false, quitting = false, recording = false;
 let shortcutErrors = [], preferencesWarning = '', revision = 0;
 let result = { id: 0, status: 'idle', text: '', tokens: [], source: 'selection', translation: '' };
 let localPack, localTranslator, translationRequest = 0;
 const dataRoot = () => app.isPackaged ? path.join(process.resourcesPath, 'data') : path.join(__dirname, '..', 'resources');
 const preferencesPath = () => path.join(app.getPath('userData'), 'preferences.json');
+// Indexing takes a noticeable fraction of a second, so it runs after Settings is
+// on screen. A lookup that arrives sooner loads the dictionary immediately.
+function loadDictionary() {
+  if (!dictionaryLoaded) {
+    dictionaryLoaded = true;
+    try { dictionary = parseDictionary(require('cedict-json')); } catch { dictionary = null; }
+  }
+  return dictionary;
+}
 const alive = window => window && !window.isDestroyed();
 function offlineState() { return localTranslator?.snapshot() || { phase: 'checking', installed: false, enabled: false, engine: 'idle' }; }
 function resultSnapshot() { return { ...result, preferences, localTranslation: offlineState() }; }
-function snapshot() { return { ...preferences, dictionaryEntries: dictionary?.count || 0, shortcutErrors, warning: preferencesWarning, version: app.getVersion(), localTranslation: offlineState() }; }
+function snapshot() { return { ...preferences, dictionaryEntries: dictionaryLoaded ? dictionary?.count || 0 : null, shortcutErrors, warning: preferencesWarning, version: app.getVersion(), localTranslation: offlineState() }; }
 function sendResult() { if (alive(popup)) popup.webContents.send('result', resultSnapshot()); }
 function sendSettings() {
   if (alive(main)) main.webContents.send('settings-changed', snapshot());
@@ -58,7 +67,7 @@ async function showResult(next, anchor = screen.getCursorScreenPoint()) {
   popup.showInactive();
 }
 async function showText(text, source, anchor) {
-  if (!dictionary) throw new Error('The dictionary is missing. Reinstall the app or run npm.cmd ci from the source folder.');
+  if (!loadDictionary()) throw new Error('The dictionary is missing. Reinstall the app or run npm.cmd ci from the source folder.');
   const tokens = lookup(dictionary, text);
   await showResult({ status: 'ready', text, tokens, lookupMode: isDictionaryLookup(tokens) ? 'word' : 'passage', source }, anchor);
   if (preferences.offlineTranslationEnabled && localPack.state.installed) startOfflineTranslation(result.id);
@@ -206,6 +215,8 @@ function installIpc() {
 }
 const userDataOverride = app.commandLine.getSwitchValue('user-data-dir');
 if (userDataOverride && path.isAbsolute(userDataOverride)) app.setPath('userData', userDataOverride);
+// Match the installer's shortcuts so Windows groups the app under one taskbar icon.
+app.setAppUserModelId('dev.hanzilens.desktop');
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', showSettings);
@@ -217,7 +228,6 @@ else {
     catch { preferencesWarning = 'Could not remove the obsolete translation-key file from app data.'; }
     try { preferences = validatePreferences(JSON.parse(fs.readFileSync(preferencesPath(), 'utf8'))); }
     catch (error) { if (error.code !== 'ENOENT') preferencesWarning = 'Saved settings could not be read. Default settings are active until you save new settings.'; }
-    try { dictionary = parseDictionary(require('cedict-json')); } catch { dictionary = null; }
     localPack = new ModelPack(path.join(app.getPath('userData'), 'translation-packs'));
     localTranslator = new LocalTranslator(localPack, { workerFactory: utilityWorker });
     localPack.on('change', sendSettings); localTranslator.on('change', sendSettings);
@@ -232,6 +242,7 @@ else {
       tray.setToolTip('Hanzi Lens'); tray.on('double-click', showSettings); tray.on('click', showSettings); updateTray();
     }
     await main.loadFile(path.join(__dirname, 'index.html'));
+    setTimeout(() => { loadDictionary(); sendSettings(); }, 50);
     localPack.check().then(async () => {
       await localTranslator.setEnabled(preferences.offlineTranslationEnabled);
       // A selection can arrive while startup is still verifying the pack.
