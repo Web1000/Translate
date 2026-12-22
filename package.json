@@ -1,6 +1,6 @@
 {
   "name": "hanzi-lens",
-  "version": "0.3.0-beta.3",
+  "version": "0.4.0",
   "description": "Chinese-English lookup and screen capture for Windows",
   "private": true,
   "main": "src/main.cjs",
@@ -9,7 +9,7 @@
     "assets": "node scripts/download-assets.cjs",
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
-    "dist:win": "electron-builder --win portable --x64",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
     "setup:electron": "node scripts/install-electron.cjs",
     "test:ui": "node --test test/ui.smoke.cjs",
     "test:ocr": "node scripts/smoke-ocr.cjs",
@@ -33,7 +33,13 @@
     "productName": "Hanzi Lens",
     "files": [
       "src/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/onnxruntime-web/**",
+      "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**",
+      "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**",
+      "!node_modules/@huggingface/transformers/{src,types}/**",
+      "!node_modules/tesseract.js-core/*.wasm.js",
+      "!node_modules/**/*.map"
     ],
     "extraResources": [
       {
@@ -56,11 +62,21 @@
       "src/translation-text.cjs"
     ],
     "win": {
-      "target": "portable",
-      "signAndEditExecutable": false
+      "target": "nsis",
+      "icon": "build/icon.ico"
     },
     "directories": {
       "output": "dist"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hanzi Lens",
+      "uninstallDisplayName": "Hanzi Lens",
+      "artifactName": "Hanzi-Lens-Setup.${ext}",
+      "differentialPackage": false
     }
   },
   "engines": {

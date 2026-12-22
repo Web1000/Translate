@@ -33,7 +33,7 @@ function render(value) {
   $('selection-hint').textContent = `Shortcut  ${friendly(value.selectionShortcut)}`;
   $('capture-hint').textContent = `Shortcut  ${friendly(value.captureShortcut)}`;
   $('start-capture').disabled = !value.captureEnabled;
-  $('dictionary-status').textContent = `${value.dictionaryEntries.toLocaleString()} entries · Simplified and Traditional`;
+  $('dictionary-status').textContent = value.dictionaryEntries === null ? 'Loading…' : `${value.dictionaryEntries.toLocaleString()} entries · Simplified and Traditional`;
   $('app-version').textContent = `Version ${value.version}`;
   renderPack(value);
   $('app-status').textContent = value.shortcutErrors.length ? `These shortcuts are in use: ${value.shortcutErrors.map(friendly).join(', ')}. Choose new combinations in Shortcuts.` : value.warning || '';
