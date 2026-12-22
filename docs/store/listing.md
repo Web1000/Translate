@@ -14,9 +14,9 @@ Copy these into Partner Center. The privacy policy and screenshots must be on `m
 | Package/Identity/Publisher (starts with `CN=`) | `publisher` |
 | Package/Properties/PublisherDisplayName | `publisherDisplayName` |
 
-4. Push the change. When the Windows workflow passes, download the **Hanzi-Lens-Store** artifact, extract the ZIP, and upload `Hanzi-Lens-Store.appx` under **Packages**.
+4. When the Windows workflow passes, download the **Hanzi-Lens-Store** artifact, extract the ZIP, and upload `Hanzi-Lens-Store.appx` under **Packages**.
 
-The checked-in placeholder values build a testable package, but the Store rejects them. The Store signs the accepted package. Each later submission needs a higher `version`, and its last part must stay 0.
+The checked-in values belong to the reserved Hanzi Lens listing. The Store signs the accepted package. Each later submission needs a higher `version`, and its last part must stay 0.
 
 ## Properties
 

@@ -81,9 +81,9 @@
       "differentialPackage": false
     },
     "appx": {
-      "identityName": "HanziLens.Placeholder",
-      "publisher": "CN=00000000-0000-0000-0000-000000000000",
-      "publisherDisplayName": "Hanzi Lens",
+      "identityName": "Web1000.HanziLens",
+      "publisher": "CN=CBDA30F8-2749-4D15-AF92-A7112E0346A7",
+      "publisherDisplayName": "Web1000",
       "applicationId": "HanziLens",
       "displayName": "Hanzi Lens",
       "backgroundColor": "transparent",
