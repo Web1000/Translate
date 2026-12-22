@@ -216,7 +216,8 @@ function installIpc() {
 const userDataOverride = app.commandLine.getSwitchValue('user-data-dir');
 if (userDataOverride && path.isAbsolute(userDataOverride)) app.setPath('userData', userDataOverride);
 // Match the installer's shortcuts so Windows groups the app under one taskbar icon.
-app.setAppUserModelId('dev.hanzilens.desktop');
+// A Store package already has its own identity, which must not be replaced.
+if (!process.windowsStore) app.setAppUserModelId('dev.hanzilens.desktop');
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', showSettings);

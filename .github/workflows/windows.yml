@@ -85,6 +85,23 @@ jobs:
           name: Hanzi-Lens-Windows-x64
           path: dist/Hanzi-Lens-Setup.exe
           if-no-files-found: error
+      - name: Build Microsoft Store package
+        run: npm run dist:store
+      - name: Test the installed Store package
+        run: npm run test:store
+      - name: Upload Store package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hanzi-Lens-Store
+          path: dist/Hanzi-Lens-Store.appx
+          if-no-files-found: error
+      - name: Upload Store test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-test
+          path: .cache/store-test
+          if-no-files-found: ignore
       - name: Upload CPU benchmark report
         uses: actions/upload-artifact@v4
         with:
