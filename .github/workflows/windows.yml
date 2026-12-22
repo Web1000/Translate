@@ -16,7 +16,6 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: write
-  actions: read
 jobs:
   windows:
     runs-on: windows-latest
@@ -76,12 +75,6 @@ jobs:
         run: |
           npm run test:windows 2>&1 | Tee-Object -FilePath .cache/native-selection.log
           exit $LASTEXITCODE
-      - name: TEMP measure the previous portable build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download 39155612138 --repo $env:GITHUB_REPOSITORY --name Hanzi-Lens-Windows-x64 --dir old
-          ./scripts/measure-launch.ps1 -Executable (Get-ChildItem old -Filter *.exe).FullName
       - name: Install, launch, and uninstall like a user
         id: installer
         run: ./scripts/check-installer.ps1 -Installer dist/Hanzi-Lens-Setup.exe
