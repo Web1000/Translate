@@ -75,6 +75,8 @@ jobs:
         run: |
           npm run test:windows 2>&1 | Tee-Object -FilePath .cache/native-selection.log
           exit $LASTEXITCODE
+        env:
+          ELECTRON_APP_PATH: ${{ github.workspace }}/dist/win-unpacked/Hanzi Lens.exe
       - name: Install, launch, and uninstall like a user
         id: installer
         run: ./scripts/check-installer.ps1 -Installer dist/Hanzi-Lens-Setup.exe

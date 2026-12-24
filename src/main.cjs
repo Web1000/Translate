@@ -8,12 +8,14 @@ const { ModelPack } = require('./model-pack.cjs');
 const { LocalTranslator } = require('./local-translator.cjs');
 const { utilityWorker } = require('./utility-worker.cjs');
 const selection = require('./selection.cjs');
+const { createFocusKeeper } = require('./focus.cjs');
 const { defaults, validatePreferences, registerShortcuts } = require('./preferences.cjs');
 let main, popup, overlay, tray, workerPromise, dictionary, dictionaryLoaded = false, preferences = { ...defaults };
 let captureBusy = false, ocrBusy = false, selectionBusy = false, quitting = false, recording = false;
 let shortcutErrors = [], preferencesWarning = '', revision = 0;
 let result = { id: 0, status: 'idle', text: '', tokens: [], source: 'selection', translation: '' };
 let localPack, localTranslator, translationRequest = 0;
+const focusKeeper = createFocusKeeper();
 const dataRoot = () => app.isPackaged ? path.join(process.resourcesPath, 'data') : path.join(__dirname, '..', 'resources');
 const preferencesPath = () => path.join(app.getPath('userData'), 'preferences.json');
 // Indexing takes a noticeable fraction of a second, so it runs after Settings is
@@ -34,7 +36,19 @@ function sendSettings() {
   if (alive(main)) main.webContents.send('settings-changed', snapshot());
   sendResult();
 }
-function showSettings() { if (alive(main)) { main.show(); main.focus(); } }
+function hideWindow(window) {
+  if (!alive(window)) return;
+  if (window === popup) focusKeeper.stop();
+  // Give focus back while this window still has it; Windows ignores the
+  // request from a background app. Minimizing is the fallback.
+  if (process.platform === 'win32' && window.isFocused() && !(window === popup && focusKeeper.restore())) window.minimize();
+  window.hide();
+}
+function showSettings() {
+  if (!alive(main)) return;
+  if (main.isMinimized()) main.restore();
+  main.show(); main.focus();
+}
 function options(extra = {}) {
   return { webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true }, backgroundColor: '#242424', icon: path.join(__dirname, 'tray.png'), ...extra };
 }
@@ -57,13 +71,14 @@ async function showResult(next, anchor = screen.getCursorScreenPoint()) {
   if (!alive(popup)) {
     popup = new BrowserWindow(options({ ...popupBounds(anchor, height), title: 'Hanzi Lens — Lookup', frame: false, show: false, minWidth: 360, minHeight: 180, alwaysOnTop: true, skipTaskbar: true, resizable: true }));
     protect(popup);
-    popup.on('close', event => { if (!quitting) { event.preventDefault(); popup.hide(); } });
-    popup.webContents.on('before-input-event', (event, input) => { if (input.key === 'Escape') { event.preventDefault(); popup.hide(); } });
+    popup.on('close', event => { if (!quitting) { event.preventDefault(); hideWindow(popup); } });
+    popup.webContents.on('before-input-event', (event, input) => { if (input.key === 'Escape') { event.preventDefault(); hideWindow(popup); } });
     await popup.loadFile(path.join(__dirname, 'popup.html'));
   } else {
     popup.setBounds(popupBounds(anchor, height));
   }
   sendResult();
+  focusKeeper.start();
   popup.showInactive();
 }
 async function showText(text, source, anchor) {
@@ -108,8 +123,7 @@ async function capture() {
   if (captureBusy || ocrBusy || selectionBusy) throw new Error('Finish the current lookup first.');
   captureBusy = true;
   try {
-    if (alive(main)) main.hide();
-    if (alive(popup)) popup.hide();
+    hideWindow(main); hideWindow(popup);
     await new Promise(resolve => setTimeout(resolve, 220));
     const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
     const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: {
@@ -169,7 +183,7 @@ function installIpc() {
     else resumeShortcuts();
   });
   ipcMain.handle('get-result', event => { trust(event, [popup]); return resultSnapshot(); });
-  ipcMain.on('close-popup', event => { trust(event, [popup]); translationRequest++; localTranslator.cancel(); popup.hide(); });
+  ipcMain.on('close-popup', event => { trust(event, [popup]); translationRequest++; localTranslator.cancel(); hideWindow(popup); });
   ipcMain.on('show-settings', event => { trust(event, [popup]); showSettings(); });
   ipcMain.handle('capture', async event => { trust(event, [main, popup]); await captureAction(); });
   ipcMain.on('cancel-capture', event => { trust(event, [overlay]); overlay.close(); });
@@ -234,7 +248,7 @@ else {
     localPack.on('change', sendSettings); localTranslator.on('change', sendSettings);
     main = new BrowserWindow(options({ width: 900, height: 640, minWidth: 740, minHeight: 540, title: 'Hanzi Lens — Settings' }));
     protect(main);
-    main.on('close', event => { if (!quitting) { event.preventDefault(); main.hide(); resumeShortcuts(); } });
+    main.on('close', event => { if (!quitting) { event.preventDefault(); hideWindow(main); resumeShortcuts(); } });
     main.on('blur', resumeShortcuts);
     installIpc(); bind();
     // Linux's headless test backend has no native tray or GTK display.
@@ -254,6 +268,6 @@ else {
 }
 app.on('window-all-closed', () => {});
 app.on('before-quit', () => { quitting = true; });
-app.on('will-quit', () => { localPack?.cancel(); localTranslator?.stop().catch(() => {}); globalShortcut.unregisterAll(); tray?.destroy(); workerPromise?.then(worker => worker.terminate()).catch(() => {}); });
+app.on('will-quit', () => { focusKeeper.stop(); localPack?.cancel(); localTranslator?.stop().catch(() => {}); globalShortcut.unregisterAll(); tray?.destroy(); workerPromise?.then(worker => worker.terminate()).catch(() => {}); });
 // Also used by integration tests to invoke the same handlers as registered shortcuts.
 module.exports = { selectedText, captureAction, savePreferences };

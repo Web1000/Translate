@@ -1,6 +1,6 @@
 {
   "name": "hanzi-lens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Chinese-English lookup and screen capture for Windows",
   "private": true,
   "main": "src/main.cjs",
@@ -14,7 +14,7 @@
     "test:ui": "node --test test/ui.smoke.cjs",
     "test:ocr": "node scripts/smoke-ocr.cjs",
     "test:electron": "node --test test/electron.smoke.cjs",
-    "test:windows": "node --test test/windows-selection.native.cjs",
+    "test:windows": "node --test --test-concurrency=1 test/windows-selection.native.cjs test/repeat-lookup.native.cjs",
     "test:translation": "node scripts/translation-smoke.cjs",
     "dist:store": "electron-builder --win appx --x64 --publish never",
     "test:store": "node --test test/store-package.e2e.cjs"
@@ -22,6 +22,7 @@
   "dependencies": {
     "@huggingface/transformers": "4.3.1",
     "cedict-json": "1.3.20251213",
+    "koffi": "3.5.1",
     "opencc-js": "1.4.2",
     "tesseract.js": "7.0.0"
   },
@@ -41,7 +42,8 @@
       "!node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**",
       "!node_modules/@huggingface/transformers/{src,types}/**",
       "!node_modules/tesseract.js-core/*.wasm.js",
-      "!node_modules/**/*.map"
+      "!node_modules/**/*.map",
+      "!node_modules/koffi/{vendor,doc}/**"
     ],
     "extraResources": [
       {
