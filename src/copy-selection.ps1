@@ -1,7 +1,9 @@
-param([switch]$UseClipboard)
+# Reads the selected text once, or with -Serve stays ready and answers one request
+# per input line. Loading and compiling below is the slow part of a lookup.
+param([switch]$UseClipboard, [switch]$Serve)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-$answer = @{ text = ''; usedClipboard = $false; error = $null }
+$loadError = $null
 try {
   Add-Type -AssemblyName UIAutomationClient
   Add-Type -AssemblyName UIAutomationTypes
@@ -36,6 +38,11 @@ public static class HanziSelection {
   }
 }
 '@
+} catch { $loadError = $_.Exception.Message }
+function Read-Selection {
+$answer = @{ text = ''; usedClipboard = $false; error = $null }
+try {
+  if ($loadError) { throw $loadError }
   $target = [HanziSelection]::GetForegroundWindow()
   $deadline = [DateTime]::UtcNow.AddSeconds(3)
   while (([HanziSelection]::GetAsyncKeyState(0x10) -band 0x8000) -or
@@ -77,3 +84,12 @@ public static class HanziSelection {
   }
 } catch { $answer.error = $_.Exception.Message }
 $answer | ConvertTo-Json -Compress
+}
+if (-not $Serve) { Read-Selection; return }
+# Touch the parts that are slow on first use before the first real request.
+try { [void][System.Windows.Automation.AutomationElement]::FocusedElement } catch { }
+[void](@{ text = '' } | ConvertTo-Json -Compress)
+[Console]::Out.WriteLine('ready')
+while ($null -ne ($id = [Console]::In.ReadLine())) {
+  [Console]::Out.WriteLine("$id`t$(Read-Selection)")
+}

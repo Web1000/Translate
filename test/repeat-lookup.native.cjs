@@ -63,6 +63,27 @@ for (const method of ['close button', 'Escape']) {
         const shown = await windowState('Lookup');
         assert.equal(shown.visible, true); assert.equal(shown.minimized, false);
       }
+      // Starting PowerShell for every lookup took seconds on ordinary PCs. Compare
+      // that path with the loaded helper on the same selection.
+      await application.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows().find(item => item.getTitle().includes('Lookup')).close(); });
+      await pause(500);
+      const timing = await application.evaluate(async ({ app, clipboard, ClipboardItem }) => {
+        const require = process.getBuiltinModule('node:module').createRequire(`${app.getAppPath()}/package.json`);
+        const { selectedText } = require(`${app.getAppPath()}/src/main.cjs`);
+        const { readSelection } = require(`${app.getAppPath()}/src/selection.cjs`);
+        const scriptPath = app.isPackaged ? `${process.resourcesPath}/data/copy-selection.ps1` : `${app.getAppPath()}/src/copy-selection.ps1`;
+        let started = performance.now();
+        const text = await readSelection({ clipboard, ClipboardItem, scriptPath });
+        const cold = Math.round(performance.now() - started);
+        started = performance.now(); await selectedText();
+        return { text, cold, lookup: Math.round(performance.now() - started) };
+      });
+      console.log(`Lookup time: ${timing.lookup} ms with the loaded helper; reading alone took ${timing.cold} ms without it`);
+      const memory = (await powershell('-Command', "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*-EncodedCommand*' } | ForEach-Object { [math]::Round($_.WorkingSetSize / 1MB) }")).stdout.trim();
+      console.log(`Helper memory: ${memory.replace(/\s+/g, ', ')} MB`);
+      assert.equal(timing.text, '我喜欢学习中文。');
+      assert.equal((await nextResult()).text, '我喜欢学习中文。');
+      assert.ok(timing.lookup < 1000, `Lookup took ${timing.lookup} ms.`);
       // Settings is hidden the same way, and must come back at full size.
       await application.evaluate(({ app }) => { app.emit('second-instance'); });
       await pause(300);

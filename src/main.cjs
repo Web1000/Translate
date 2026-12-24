@@ -8,6 +8,7 @@ const { ModelPack } = require('./model-pack.cjs');
 const { LocalTranslator } = require('./local-translator.cjs');
 const { utilityWorker } = require('./utility-worker.cjs');
 const selection = require('./selection.cjs');
+const { SelectionHelper } = require('./selection-helper.cjs');
 const { createFocusKeeper } = require('./focus.cjs');
 const { defaults, validatePreferences, registerShortcuts } = require('./preferences.cjs');
 let main, popup, overlay, tray, workerPromise, dictionary, dictionaryLoaded = false, preferences = { ...defaults };
@@ -16,6 +17,7 @@ let shortcutErrors = [], preferencesWarning = '', revision = 0;
 let result = { id: 0, status: 'idle', text: '', tokens: [], source: 'selection', translation: '' };
 let localPack, localTranslator, translationRequest = 0;
 const focusKeeper = createFocusKeeper();
+let selectionHelper;
 const dataRoot = () => app.isPackaged ? path.join(process.resourcesPath, 'data') : path.join(__dirname, '..', 'resources');
 const preferencesPath = () => path.join(app.getPath('userData'), 'preferences.json');
 // Indexing takes a noticeable fraction of a second, so it runs after Settings is
@@ -106,14 +108,21 @@ function translatePendingPassage() {
     startOfflineTranslation(result.id);
   }
 }
+function selectionScript() { return app.isPackaged ? path.join(dataRoot(), 'copy-selection.ps1') : path.join(__dirname, 'copy-selection.ps1'); }
+// Keep the helper loaded only while text lookup is on.
+function updateSelectionHelper() {
+  if (process.platform !== 'win32') return;
+  if (!preferences.selectionEnabled) { selectionHelper?.stop(); return; }
+  selectionHelper ||= new SelectionHelper(selectionScript());
+  selectionHelper.start();
+}
 async function selectedText() {
   if (!preferences.selectionEnabled || selectionBusy || captureBusy || ocrBusy) return;
   selectionBusy = true;
   const anchor = screen.getCursorScreenPoint();
   try {
     // Do not open or focus any window until Windows has read the source selection.
-    const scriptPath = app.isPackaged ? path.join(dataRoot(), 'copy-selection.ps1') : path.join(__dirname, 'copy-selection.ps1');
-    const text = await selection.readSelection({ clipboard, ClipboardItem, scriptPath });
+    const text = await selection.readSelection({ clipboard, ClipboardItem, scriptPath: selectionScript(), execute: selectionHelper?.execute });
     await showText(text, 'selection', anchor);
   } catch (error) { await showResult({ status: 'error', source: 'selection', error: error.message }, anchor); }
   finally { selectionBusy = false; }
@@ -131,11 +140,16 @@ async function capture() {
     }});
     const source = sources.find(item => item.display_id === String(display.id)) || (sources.length === 1 ? sources[0] : null);
     if (!source || source.thumbnail.isEmpty()) throw new Error('Could not capture this screen. Try another display or check screen recording permissions.');
-    overlay = new BrowserWindow(options({ ...display.bounds, frame: false, movable: false, resizable: false, alwaysOnTop: true, skipTaskbar: true }));
+    overlay = new BrowserWindow(options({ ...display.bounds, frame: false, movable: false, resizable: false, enableLargerThanScreen: true, show: false, skipTaskbar: true }));
     protect(overlay);
+    // The picture includes the taskbar, so this window has to cover the real one.
+    overlay.setAlwaysOnTop(true, 'screen-saver');
     overlay.on('closed', () => { overlay = null; captureBusy = false; });
     await overlay.loadFile(path.join(__dirname, 'capture.html'));
     overlay.webContents.send('capture-image', source.thumbnail.toDataURL());
+    overlay.setBounds(display.bounds);
+    overlay.show();
+    overlay.setBounds(display.bounds);
     overlay.focus();
   } catch (error) { if (alive(overlay)) overlay.close(); captureBusy = false; throw error; }
 }
@@ -172,6 +186,7 @@ function savePreferences(patch) {
     if (!next.offlineTranslationEnabled && result.translationSource === 'offline') { result.translationStatus = 'idle'; result.translation = ''; }
     if (next.offlineTranslationEnabled && result.status === 'ready' && localPack.state.installed) startOfflineTranslation(result.id);
   }
+  if (previous.selectionEnabled !== next.selectionEnabled) updateSelectionHelper();
   updateTray(); sendSettings(); return snapshot();
 }
 function installIpc() {
@@ -257,7 +272,7 @@ else {
       tray.setToolTip('Hanzi Lens'); tray.on('double-click', showSettings); tray.on('click', showSettings); updateTray();
     }
     await main.loadFile(path.join(__dirname, 'index.html'));
-    setTimeout(() => { loadDictionary(); sendSettings(); }, 50);
+    setTimeout(() => { updateSelectionHelper(); loadDictionary(); sendSettings(); }, 50);
     localPack.check().then(async () => {
       await localTranslator.setEnabled(preferences.offlineTranslationEnabled);
       // A selection can arrive while startup is still verifying the pack.
@@ -268,6 +283,6 @@ else {
 }
 app.on('window-all-closed', () => {});
 app.on('before-quit', () => { quitting = true; });
-app.on('will-quit', () => { focusKeeper.stop(); localPack?.cancel(); localTranslator?.stop().catch(() => {}); globalShortcut.unregisterAll(); tray?.destroy(); workerPromise?.then(worker => worker.terminate()).catch(() => {}); });
+app.on('will-quit', () => { focusKeeper.stop(); selectionHelper?.stop(); localPack?.cancel(); localTranslator?.stop().catch(() => {}); globalShortcut.unregisterAll(); tray?.destroy(); workerPromise?.then(worker => worker.terminate()).catch(() => {}); });
 // Also used by integration tests to invoke the same handlers as registered shortcuts.
 module.exports = { selectedText, captureAction, savePreferences };
