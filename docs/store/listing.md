@@ -1,5 +1,7 @@
 # Microsoft Store submission
 
+Live listing: https://apps.microsoft.com/detail/9NCVJBVW5DXL
+
 Copy these into Partner Center. The privacy policy and screenshots must be on `main` before submitting.
 
 ## One-time setup

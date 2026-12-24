@@ -6,9 +6,11 @@ Highlight Chinese text in a Windows app and press **Ctrl+Shift+D** to see pinyin
 
 ## Try it
 
-1. **[Download Hanzi Lens for Windows](https://github.com/Web1000/Translate/releases/latest/download/Hanzi-Lens-Setup.exe)** (64-bit Windows 10 or 11).
-2. Open **Hanzi-Lens-Setup.exe**. It installs for your account without administrator access, adds Start menu and desktop shortcuts, and opens the app. The installer is not code-signed yet, so Windows may show a SmartScreen warning; choose **More info → Run anyway**.
+1. **[Get Hanzi Lens from the Microsoft Store](https://apps.microsoft.com/detail/9NCVJBVW5DXL)**. It is free and runs on 64-bit Windows 10 or 11.
+2. Open **Hanzi Lens** from the Start menu.
 3. Highlight **学习** and press **Ctrl+Shift+D**. Dictionary lookup works offline. For sentence translation, open **Settings → Translation → Download language pack** once.
+
+Prefer not to use the Store? [Download the installer](https://github.com/Web1000/Translate/releases/latest/download/Hanzi-Lens-Setup.exe) instead. It is not code-signed, so Windows may warn about it or block it.
 
 ## How it works
 

@@ -8,13 +8,15 @@ New to the project? Read [how the app works, from the beginning](app-explained.m
 
 Source: open [Web1000/Translate](https://github.com/Web1000/Translate), then **Code → Download ZIP**. Source downloads need the setup commands below; they do not include the compiled app or downloaded OCR models.
 
-Windows app: download [Hanzi-Lens-Setup.exe](https://github.com/Web1000/Translate/releases/latest/download/Hanzi-Lens-Setup.exe) and open it. No GitHub account, administrator access, or Node.js is needed. To update, run the newer installer; settings and the language pack are kept. To remove the app, use **Windows Settings → Apps → Installed apps**.
+Windows app: get [Hanzi Lens from the Microsoft Store](https://apps.microsoft.com/detail/9NCVJBVW5DXL). Microsoft signs that version and the Store updates it. Uninstall any copy installed another way first, because two copies compete for the same shortcuts and keep separate settings and language packs.
+
+Without the Store: download [Hanzi-Lens-Setup.exe](https://github.com/Web1000/Translate/releases/latest/download/Hanzi-Lens-Setup.exe) and open it. No GitHub account, administrator access, or Node.js is needed. To update, run the newer installer; settings and the language pack are kept. To remove the app, use **Windows Settings → Apps → Installed apps**.
 
 If you used the older portable EXE, quit it from the tray and delete the file. The installed app starts faster because it does not unpack itself on every launch.
 
 ## Try the Windows app
 
-Open **Hanzi Lens** from the Start menu or desktop. Closing Settings alone keeps the app running in the tray. The app is not code-signed yet, so Windows may show a SmartScreen warning when you first open the installer.
+Open **Hanzi Lens** from the Start menu or desktop. Closing Settings alone keeps the app running in the tray. The GitHub installer is not code-signed, so SmartScreen may warn about it, and Smart App Control may block it. The Store version is signed.
 
 The main window contains **settings only**. Close it when you are done; Hanzi Lens keeps running in the system tray. Reopen Settings from the tray icon, or use its **Quit Hanzi Lens** menu item to stop the app and release its shortcuts.
 

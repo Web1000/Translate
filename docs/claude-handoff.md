@@ -164,7 +164,7 @@ npm.cmd start
 
 Use `npm.cmd` to avoid the user's PowerShell `npm.ps1` execution-policy restriction. No administrator launch or system policy change should be necessary. First setup downloads dependencies, Electron, and Chinese OCR assets. Quit older tray copies before testing a new version. Settings close alone does not quit.
 
-Packaged use: run `Hanzi-Lens-Setup.exe` from the latest GitHub release (per-user NSIS installer). The Windows workflow publishes a release when a new `package.json` version passes all checks on `main`. Users do not need source, Node, VS Code, or Python. Sentence weights are installed separately through Settings. The installer is currently unsigned. There is no implemented app auto-updater.
+Packaged use: install from the Microsoft Store (https://apps.microsoft.com/detail/9NCVJBVW5DXL; submission steps in `docs/store/listing.md`), or run `Hanzi-Lens-Setup.exe` from the latest GitHub release (per-user NSIS installer). The Windows workflow publishes a release when a new `package.json` version passes all checks on `main`. Users do not need source, Node, VS Code, or Python. Sentence weights are installed separately through Settings. The installer is currently unsigned. There is no implemented app auto-updater.
 
 Build on Windows:
 

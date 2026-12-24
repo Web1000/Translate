@@ -235,7 +235,7 @@ There is currently **no weekly test schedule or recurring development task**. Th
 
 The highest priority is translation accuracy while keeping the app free to use. Sentence generation still makes serious errors, and dictionary ordering is still not true contextual sense selection. Better OCR, segmentation, contextual readings, and a stronger sentence implementation can be investigated separately, with evidence for each change.
 
-Hover lookup, automatic subtitle rescanning, automatic application updating, and autonomous weekly development are not implemented. The packaged Windows app is unsigned. Branding and any similarity to HanZiKey need review before shipping to the public; being inspired by a product does not grant rights to its logo or assets.
+Hover lookup, automatic subtitle rescanning, automatic application updating, and autonomous weekly development are not implemented. The Microsoft Store version is signed by Microsoft; the installer on GitHub is unsigned. Branding and any similarity to HanZiKey need review before shipping to the public; being inspired by a product does not grant rights to its logo or assets.
 
 The dictionary, model weights, and runtime libraries also have their own licenses. CC-CEDICT's data uses CC BY-SA 4.0; the verified OPUS model source uses CC BY 4.0. These are different licenses. See [resources/NOTICE.md](../resources/NOTICE.md) for attribution.
 
