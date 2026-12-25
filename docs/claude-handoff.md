@@ -139,8 +139,6 @@ Runtime:
 | `test/ui.smoke.cjs`, `electron.smoke.cjs`, `windows-selection.native.cjs` | Browser, Electron, native Windows integration tests |
 | `test/fixtures/translation-cases.json`, `translation-quality-cases.json` | 30 baseline plus 24 additional diagnostic meanings |
 | `.github/workflows/windows.yml` | Windows tests, packaging, artifact gating, source-bound validation reports |
-| `.github/workflows/translation-evaluation.yml`, `translation-quality.yml` | Separate actual-engine research jobs |
-| `.github/workflows/model-discovery.yml` | Model metadata and bounded recent Actions job-state inspection |
 | `resources/NOTICE.md` | Dictionary, OCR, model/runtime attribution and licenses |
 | `VALIDATION.md`, `docs/translation-evaluation.md`, `docs/translation-quality.md` and `*-results.json` | Historical evidence, methodology, raw outputs, caveats |
 | `docs/app-explained.md` | Beginner-facing explanation |
@@ -224,7 +222,7 @@ git fetch origin refs/heads/codex-validation-main:refs/remotes/origin/codex-vali
 git show refs/remotes/origin/codex-validation-main:validation-report.json
 ```
 
-Compare `commit`, outcomes, and `run_url` with the revision under discussion. Feature reports use `codex-validation-offline-translation`. Research branches use `codex-validation-translation-evaluation` and `codex-validation-quality-{opus,m2m100,madlad}`. Metadata/job snapshots use `codex-validation-model-discovery` with `model-metadata.json` and `ci-runs.json`. These are generated diagnostic branches, not source/release branches. Their reports can be stale or replaced out of order. Never force-push `main` using the generated-report recipe.
+Compare `commit`, outcomes, and `run_url` with the revision under discussion. Feature reports use `codex-validation-offline-translation`. The research workflows were removed in December 2026 after their results were recorded in `docs/`. Their old branches are `codex-validation-translation-evaluation` and `codex-validation-quality-{opus,m2m100,madlad}`. Metadata/job snapshots use `codex-validation-model-discovery` with `model-metadata.json` and `ci-runs.json`. These are generated diagnostic branches, not source/release branches. Their reports can be stale or replaced out of order. Never force-push `main` using the generated-report recipe.
 
 ## 7. Translation research already completed
 

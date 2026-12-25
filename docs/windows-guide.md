@@ -103,7 +103,7 @@ The Windows CI workflow includes the native checks, real-model checks, and an in
 
 The Windows workflow runs on code pushes, pull requests, or manual dispatch. It exercises the real model, OCR, native selection helper, source Electron app, and packaged Windows app. Results and successful executable artifacts appear under [Actions → Windows desktop](https://github.com/Web1000/Translate/actions/workflows/windows.yml). There is no weekly test schedule. Recurring development requires a separately configured coding-agent task; this workflow does not develop new features or improve translations automatically.
 
-Older desktop runs on the same branch are canceled when a newer one starts. Research-only model scripts and reports do not rebuild the app by themselves. Translation-quality experiments have a separate Windows workflow, keeping successful model execution distinct from correct English meaning.
+Older desktop runs on the same branch are canceled when a newer one starts. Research-only model scripts and reports do not rebuild the app by themselves. Translation-quality experiments are run by hand with the scripts, keeping successful model execution distinct from correct English meaning.
 
 The [54-case Windows accuracy comparison](translation-quality.md) includes OPUS, M2M100, and MADLAD with raw outputs and CPU/memory measurements. Neither tested replacement met the quality bar, so the shipped engine remains unchanged.
 
