@@ -1,0 +1,55 @@
+{
+  "build": "success",
+  "native": "success",
+  "electron-translation": "\r\n> hanzi-lens@1.0.2 test:electron\r\n> node --test test/electron.smoke.cjs\r\n\r\nTAP version 13\r\n# Subtest: shortcuts produce only a compact popup; settings, capture, errors and persistence work\r\nok 1 - shortcuts produce only a compact popup; settings, capture, errors and persistence work\r\n  ---\r\n  duration_ms: 4939.2157\r\n  type: 'test'\r\n  ...\r\n1..1\r\n# tests 1\r\n# suites 0\r\n# pass 1\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 5308.3795\r\n",
+  "benchmark": {
+    "model": "Xenova/opus-mt-zh-en",
+    "modelRevision": "39d480d52a9ea3065a1f117adfe4dbc55de10e6f",
+    "modelLicense": "cc-by-4.0",
+    "licenseSource": {
+      "license": "cc-by-4.0",
+      "repository": "Helsinki-NLP/opus-mt-zh-en",
+      "revision": "cf109095479db38d6df799875e34039d4938aaa6"
+    },
+    "packBytes": 119499668,
+    "runtime": "v22.24.0",
+    "platform": "win32",
+    "arch": "x64",
+    "availableCpus": 4,
+    "cpuThreads": 2,
+    "modelLoadAndWarmMs": 1039,
+    "processRssMB": 525,
+    "results": [
+      {
+        "input": "你好，世界。",
+        "text": "Hello, world.",
+        "elapsedMs": 77
+      },
+      {
+        "input": "我喜欢学习中文。",
+        "text": "I like learning Chinese.",
+        "elapsedMs": 84
+      },
+      {
+        "input": "我喜歡學習中文。",
+        "text": "I like learning Chinese.",
+        "elapsedMs": 92
+      },
+      {
+        "input": "请问，最近的火车站在哪里？",
+        "text": "Excuse me, where's the nearest train station?",
+        "elapsedMs": 246
+      }
+    ]
+  },
+  "installer": "success",
+  "native-selection": "\r\n> hanzi-lens@1.0.2 test:windows\r\n> node --test --test-concurrency=1 test/windows-selection.native.cjs test/repeat-lookup.native.cjs test/capture-window.native.cjs\r\n\r\nTAP version 13\r\n# Capture window: {\"window\":{\"x\":0,\"y\":0,\"width\":1024,\"height\":768},\"display\":{\"x\":0,\"y\":0,\"width\":1024,\"height\":768},\"workArea\":{\"x\":0,\"y\":0,\"width\":1024,\"height\":720},\"covered\":[true,true,true],\"view\":{\"width\":1024,\"height\":768}}\r\n# Subtest: the capture window covers the whole display, taskbar included\r\nok 1 - the capture window covers the whole display, taskbar included\r\n  ---\r\n  duration_ms: 1238.8656\r\n  type: 'test'\r\n  ...\r\n# Lookup time: 48 ms with the loaded helper; reading alone took 581 ms without it\r\n# Helper memory: 102, 91 MB\r\n# Subtest: the same selection can be looked up again after closing with close button\r\nok 2 - the same selection can be looked up again after closing with close button\r\n  ---\r\n  duration_ms: 12752.9343\r\n  type: 'test'\r\n  ...\r\n# Lookup time: 46 ms with the loaded helper; reading alone took 383 ms without it\r\n# Helper memory: 102, 92 MB\r\n# Subtest: the same selection can be looked up again after closing with Escape\r\nok 3 - the same selection can be looked up again after closing with Escape\r\n  ---\r\n  duration_ms: 11045.1833\r\n  type: 'test'\r\n  ...\r\n# Subtest: Windows selection helper: automatic path with a real selected text control\r\nok 4 - Windows selection helper: automatic path with a real selected text control\r\n  ---\r\n  duration_ms: 1780.8303\r\n  type: 'test'\r\n  ...\r\n# Subtest: Windows selection helper: clipboard path with a real selected text control\r\nok 5 - Windows selection helper: clipboard path with a real selected text control\r\n  ---\r\n  duration_ms: 1366.8187\r\n  type: 'test'\r\n  ...\r\n1..5\r\n# tests 5\r\n# suites 0\r\n# pass 5\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 29030.525\r\n",
+  "upload": "success",
+  "packaged-translation": "\r\n> hanzi-lens@1.0.2 test:electron\r\n> node --test test/electron.smoke.cjs\r\n\r\nTAP version 13\r\n# Subtest: shortcuts produce only a compact popup; settings, capture, errors and persistence work\r\nok 1 - shortcuts produce only a compact popup; settings, capture, errors and persistence work\r\n  ---\r\n  duration_ms: 4892.7753\r\n  type: 'test'\r\n  ...\r\n1..1\r\n# tests 1\r\n# suites 0\r\n# pass 1\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 5280.9145\r\n",
+  "electron": "success",
+  "packaged": "success",
+  "offline-translation": "\r\n> hanzi-lens@1.0.2 test:translation\r\n> node scripts/translation-smoke.cjs --install\r\n\r\nWARNING: `MarianTokenizer` is not yet supported by Hugging Face's \"fast\" tokenizers library. Therefore, you may experience slightly inaccurate results.\r\n{\r\n  \"model\": \"Xenova/opus-mt-zh-en\",\r\n  \"modelRevision\": \"39d480d52a9ea3065a1f117adfe4dbc55de10e6f\",\r\n  \"modelLicense\": \"cc-by-4.0\",\r\n  \"licenseSource\": {\r\n    \"license\": \"cc-by-4.0\",\r\n    \"repository\": \"Helsinki-NLP/opus-mt-zh-en\",\r\n    \"revision\": \"cf109095479db38d6df799875e34039d4938aaa6\"\r\n  },\r\n  \"packBytes\": 119499668,\r\n  \"runtime\": \"v22.24.0\",\r\n  \"platform\": \"win32\",\r\n  \"arch\": \"x64\",\r\n  \"availableCpus\": 4,\r\n  \"cpuThreads\": 2,\r\n  \"modelLoadAndWarmMs\": 1039,\r\n  \"processRssMB\": 525,\r\n  \"results\": [\r\n    {\r\n      \"input\": \"你好，世界。\",\r\n      \"text\": \"Hello, world.\",\r\n      \"elapsedMs\": 77\r\n    },\r\n    {\r\n      \"input\": \"我喜欢学习中文。\",\r\n      \"text\": \"I like learning Chinese.\",\r\n      \"elapsedMs\": 84\r\n    },\r\n    {\r\n      \"input\": \"我喜歡學習中文。\",\r\n      \"text\": \"I like learning Chinese.\",\r\n      \"elapsedMs\": 92\r\n    },\r\n    {\r\n      \"input\": \"请问，最近的火车站在哪里？\",\r\n      \"text\": \"Excuse me, where's the nearest train station?\",\r\n      \"elapsedMs\": 246\r\n    }\r\n  ]\r\n}\r\n",
+  "run_url": "https://github.com/Web1000/Translate/actions/runs/51824889381",
+  "commit": "48dc66e14c00501684c3435e63a138261e6b9f08",
+  "translation": "success"
+}
