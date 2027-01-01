@@ -31,13 +31,13 @@ The checked-in values belong to the reserved Hanzi Lens listing. The Store signs
 
 ## Short description
 
-Look up Chinese in any Windows app. Highlight text or capture part of your screen to see pinyin, definitions, and offline translation.
+Look up Chinese anywhere on your PC, even in videos, games, and images. See pinyin and definitions in a small popup, with optional offline translation.
 
 ## Description
 
-Hanzi Lens helps you read Chinese anywhere on your PC without switching apps.
+Look up Chinese anywhere on your PC, even in videos, games, and images.
 
-Highlight Chinese text and press Ctrl+Shift+D. A small popup shows each word with its pinyin and English definitions. For text inside an image, video, or game, press Ctrl+Shift+S and drag around it.
+Watching a show or playing a game? Press Ctrl+Shift+S and drag around the Chinese text. Reading in an app or browser? Highlight the text and press Ctrl+Shift+D. A small popup shows each word with its pinyin and English definitions, without switching apps.
 
 - Works with Simplified and Traditional Chinese
 - More than 120,000 dictionary entries from CC-CEDICT
@@ -57,7 +57,7 @@ Chinese dictionary, pinyin, hanzi, Mandarin, Chinese OCR, Chinese translator, le
 
 ## Screenshots
 
-`screenshot-1.png`, `screenshot-2.png`, and `screenshot-3.png` in this folder (1920 × 1080).
+Use these files from this folder in this order (1920 × 1080): `screenshot-4.png`, `screenshot-5.png`, `screenshot-2.png`, `screenshot-1.png`, `screenshot-3.png`.
 
 ## Submission options: why the app needs runFullTrust
 

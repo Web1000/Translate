@@ -27,14 +27,23 @@ async function digest(filename, algorithm, gitBlob = false) {
   for await (const chunk of fs.createReadStream(filename)) hash.update(chunk);
   return hash.digest('hex');
 }
+// A model card may list one license or several. Accept it only if every listed
+// license is supported, and record CC BY when present because it asks for more.
+function supportedLicense(declared) {
+  const licenses = [declared].flat();
+  if (!licenses.length || !licenses.every(license => LICENSES.has(license))) return null;
+  return licenses.includes('cc-by-4.0') ? 'cc-by-4.0' : licenses[0];
+}
 function licenseInfo(metadata, source) {
   const declared = metadata.cardData?.license;
   if (declared) {
-    if (!LICENSES.has(declared)) throw new Error(`Unsupported model license: ${JSON.stringify(declared)}.`);
-    return { license: declared, repository: MODEL.id, revision: metadata.sha };
+    const license = supportedLicense(declared);
+    if (!license) throw new Error(`Unsupported model license: ${JSON.stringify(declared)}.`);
+    return { license, repository: MODEL.id, revision: metadata.sha };
   }
-  if (metadata.cardData?.base_model !== SOURCE_MODEL || source?.id !== SOURCE_MODEL || !/^[a-f0-9]{40}$/.test(source?.sha || '') || !LICENSES.has(source?.cardData?.license)) throw new Error(`The source model license could not be verified (reported: ${JSON.stringify(source?.cardData?.license ?? null)}).`);
-  return { license: source.cardData.license, repository: SOURCE_MODEL, revision: source.sha };
+  const sourceLicense = supportedLicense(source?.cardData?.license);
+  if (metadata.cardData?.base_model !== SOURCE_MODEL || source?.id !== SOURCE_MODEL || !/^[a-f0-9]{40}$/.test(source?.sha || '') || !sourceLicense) throw new Error(`The source model license could not be verified (reported: ${JSON.stringify(source?.cardData?.license ?? null)}).`);
+  return { license: sourceLicense, repository: SOURCE_MODEL, revision: source.sha };
 }
 function describeFiles(metadata, source) {
   if (!/^[a-f0-9]{40}$/.test(metadata.sha || '')) throw new Error('The model host did not provide an immutable revision.');

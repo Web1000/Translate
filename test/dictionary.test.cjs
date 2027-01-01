@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { parseDictionary, lookup } = require('../src/dictionary.cjs');
+const { parseDictionary, lookup, EVERYDAY } = require('../src/dictionary.cjs');
 const { mark, tone } = require('../src/pinyin.js');
 const fixture = '# comment\n學習 学习 [xue2 xi2] /to learn/to study/\n學 学 [xue2] /to learn/\n你好 你好 [ni3 hao3] /hello/\n行 行 [xing2] /to walk/\n行 行 [hang2] /row/profession/';
 test('longest match supports simplified and traditional without losing punctuation', () => {
@@ -62,4 +62,15 @@ test('real bundled dictionary covers both scripts and common phrases', () => {
 test('numbered pinyin converts to tone marks and correct tone classes', () => {
   for (const [input, expected] of [['ni3', 'nǐ'], ['hao3', 'hǎo'], ['xue2', 'xué'], ['gui4', 'guì'], ['liu2', 'liú'], ['dou1', 'dōu'], ['lu:4', 'lǜ'], ['Nv3', 'Nǚ'], ['ma5', 'ma'], ['ABC', 'ABC']]) assert.equal(mark(input), expected);
   assert.equal(tone('ni3'), 3); assert.equal(tone('de5'), 5);
+});
+test('common characters show their everyday reading first in both scripts', () => {
+  const dictionary = parseDictionary(require('cedict-json'));
+  const first = word => lookup(dictionary, word)[0].entries[0];
+  for (const [word, pinyin] of EVERYDAY) {
+    assert.equal(first(word).pinyin, pinyin, word);
+    assert.doesNotMatch(first(word).definitions[0], /^(?:old )?variant of/, word);
+  }
+  for (const [word, pinyin] of Object.entries({ 嗎: 'ma5', 麼: 'me5', 沒: 'mei2', 長: 'chang2', 數: 'shu4', 著: 'zhe5' })) assert.equal(first(word).pinyin, pinyin, word);
+  assert.match(first('没').definitions.join(' '), /not/);
+  assert.ok(lookup(dictionary, '吧')[0].entries.some(entry => entry.pinyin === 'ba1'));
 });

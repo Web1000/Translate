@@ -1,8 +1,8 @@
 # Hanzi Lens for Windows
 
-Highlight Chinese text in a Windows app and press **Ctrl+Shift+D** to see pinyin and English definitions beside the selection. For text inside an image or video, press **Ctrl+Shift+S** and drag over the characters. An optional language pack translates whole sentences on your CPU.
+Look up Chinese anywhere on your PC, even in videos, games, and images. Press **Ctrl+Shift+S** and drag around the characters, or highlight text in any app and press **Ctrl+Shift+D**, to see pinyin and English definitions in a small popup. An optional language pack translates whole sentences on your CPU.
 
-![Hanzi Lens dictionary popup showing 学习, its pronunciation xué xí, and the meanings “to learn” and “to study”](docs/lookup-preview.png)
+![Demo: selecting a Chinese subtitle in a video and seeing pinyin and definitions for each word](docs/demo.gif)
 
 ## Try it
 

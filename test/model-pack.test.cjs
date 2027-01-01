@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const { createHash } = require('node:crypto');
-const { ModelPack, MODEL, SOURCE_MODEL, REQUIRED, describeFiles, verifyPack } = require('../src/model-pack.cjs');
+const { ModelPack, MODEL, SOURCE_MODEL, REQUIRED, licenseInfo, describeFiles, verifyPack } = require('../src/model-pack.cjs');
 function fixture() {
   const contents = Object.fromEntries(REQUIRED.map(name => [name, Buffer.from(name === 'config.json' ? '{"model_type":"marian"}' : name)]));
   const metadata = { sha: 'a'.repeat(40), cardData: { license: 'apache-2.0' }, siblings: Object.entries(contents).map(([rfilename, data]) => ({ rfilename, size: data.length, blobId: createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'), ...(rfilename.endsWith('.onnx') ? { lfs: { size: data.length, sha256: createHash('sha256').update(data).digest('hex') } } : {}) })) };
@@ -17,6 +17,14 @@ test('model manifest requires an accepted license, immutable revision, and check
   assert.throws(() => describeFiles({ ...metadata, siblings: [] }), /missing/);
   const lfs = structuredClone(metadata); lfs.siblings[0].lfs = { size: 50, sha256: 'b'.repeat(64) };
   assert.equal(describeFiles(lfs)[0].algorithm, 'sha256');
+});
+test('a model card may list several licenses only if all of them are supported', () => {
+  const card = license => ({ sha: 'a'.repeat(40), cardData: { base_model: SOURCE_MODEL }, source: { id: SOURCE_MODEL, sha: 'b'.repeat(40), cardData: { license } } });
+  const check = license => { const value = card(license); return licenseInfo(value, value.source).license; };
+  assert.equal(check(['apache-2.0', 'cc-by-4.0']), 'cc-by-4.0');
+  assert.equal(check(['apache-2.0']), 'apache-2.0');
+  assert.throws(() => check(['apache-2.0', 'proprietary']), /license/);
+  assert.throws(() => check([]), /license/);
 });
 test('conversion uses a verified declared base-model license and retains its attribution', async () => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'hanzi-pack-'));

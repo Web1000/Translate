@@ -1,11 +1,23 @@
 const HAN = /\p{Script=Han}/u;
 const REFERENCE = /^(?:surname\b|variant of\b|old variant of\b|see\b|CL:)/i;
+// Everyday reading of common characters that the ordering below gets wrong, such
+// as 没 as "drowned" or 吧 as "bar". Keyed by simplified form; the traditional
+// forms share the same entries. Other readings stay available in the popup.
+const EVERYDAY = new Map(Object.entries({
+  吧: 'ba5', 了: 'le5', 着: 'zhe5', 吗: 'ma5', 啊: 'a5', 呀: 'ya5', 嘛: 'ma5', 啦: 'la5', 么: 'me5',
+  没: 'mei2', 长: 'chang2', 重: 'zhong4', 相: 'xiang1', 数: 'shu4', 南: 'nan2', 空: 'kong1', 卡: 'ka3',
+  转: 'zhuan3', 处: 'chu4', 散: 'san4', 率: 'lu:4', 卷: 'juan3', 圈: 'quan1', 创: 'chuang4', 宁: 'ning2',
+  骨: 'gu3', 舌: 'she2', 颈: 'jing3', 肚: 'du4', 症: 'zheng4', 衣: 'yi1', 雨: 'yu3', 丽: 'li4', 陆: 'lu4',
+  摩: 'mo2', 炮: 'pao4', 屏: 'ping2', 喷: 'pen1', 荷: 'he2', 挑: 'tiao1', 铺: 'pu1', 缝: 'feng2', 钉: 'ding1',
+  综: 'zong1', 笼: 'long2', 膏: 'gao1', 溜: 'liu1', 扎: 'zha1', 燕: 'yan4', 菲: 'fei1'
+}));
 function entryPriority(entry) {
+  const everyday = EVERYDAY.get(entry.simplified) === entry.pinyin ? -10000 : 0;
   const glosses = entry.definitions.filter(definition => !REFERENCE.test(definition));
   // Dictionary ordering is not frequency ordering: surnames and variants can
   // precede ordinary words. This is a default, not contextual disambiguation.
   const marked = glosses.every(definition => /\b(?:archaic|obsolete|dialect)\b/i.test(definition));
-  return (glosses.length ? 0 : 1000) + (marked ? 100 : 0) - Math.min(glosses.length, 50);
+  return everyday + (glosses.length ? 0 : 1000) + (marked ? 100 : 0) - Math.min(glosses.length, 50);
 }
 function parseDictionary(text) {
   const index = new Map();
@@ -61,4 +73,4 @@ function lookup(dictionary, text) {
   }
   return tokens;
 }
-module.exports = { parseDictionary, lookup };
+module.exports = { parseDictionary, lookup, EVERYDAY };
