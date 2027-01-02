@@ -53,8 +53,10 @@ None run yet.
 - Batch changes into fewer updates. Only broken features get a quick release.
 - The app stays free: no paid features or API keys.
 - Windows only. No Mac version is planned.
-- Merging to `main`, releasing, Store submissions and public posts need the
-  user's approval.
+- The PM decides when to merge tested work to `main` and release it on GitHub,
+  without asking each time (user, 2027-01-02). Workers still don't merge or push
+  unless asked. Store submissions, public posts, messages, spending and pricing
+  still need the user's approval.
 
 ## Next step
 

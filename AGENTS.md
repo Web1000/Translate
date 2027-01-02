@@ -54,7 +54,8 @@ Workers write the code. Only make a code change yourself if it is tiny.
 - Judge growth work by numbers such as signups, activation and revenue. Never
   invent metrics, testimonials or users.
 - Draft freely, but get the user's approval before you publish, message people,
-  spend money, change prices, deploy or merge to the default branch.
+  spend money, change prices or submit to the Microsoft Store. You may merge
+  tested work to the default branch and release it on GitHub without asking.
 - Run at most two workers at once unless the user asks for more.
 
 ### Starting a worker
