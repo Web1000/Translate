@@ -36,6 +36,9 @@ function render(value) {
   $('dictionary-status').textContent = value.dictionaryEntries === null ? 'Loading…' : `${value.dictionaryEntries.toLocaleString()} entries · Simplified and Traditional`;
   $('app-version').textContent = `Version ${value.version}`;
   renderPack(value);
+  showStatus(value);
+}
+function showStatus(value) {
   $('app-status').textContent = value.shortcutErrors.length ? `These shortcuts are in use: ${value.shortcutErrors.map(friendly).join(', ')}. Choose new combinations in Shortcuts.` : value.warning || '';
 }
 for (const button of document.querySelectorAll('[data-pane]')) button.addEventListener('click', () => {
@@ -74,6 +77,12 @@ for (const name of ['selectionShortcut', 'captureShortcut']) {
 $('save-shortcuts').addEventListener('click', () => save({ selectionShortcut: $('selectionShortcut').value.replace(/\s/g, ''), captureShortcut: $('captureShortcut').value.replace(/\s/g, '') }, 'shortcut-status'));
 $('reset-shortcuts').addEventListener('click', () => { shortcutDraft = { selectionShortcut: 'Control+Shift+D', captureShortcut: 'Control+Shift+S' }; $('selectionShortcut').value = 'Ctrl + Shift + D'; $('captureShortcut').value = 'Ctrl + Shift + S'; $('shortcut-status').textContent = 'Click Save shortcuts to apply.'; });
 $('start-capture').addEventListener('click', () => window.hanzi.capture().catch(error => { $('app-status').textContent = message(error); }));
+for (const [id, name] of [['rate-app', 'rate'], ['report-problem', 'report']]) $(id).addEventListener('click', async () => {
+  // Drop an earlier failure but keep any standing shortcut or settings warning.
+  if (settings) showStatus(settings);
+  try { await window.hanzi.openLink(name); }
+  catch (error) { $('app-status').textContent = message(error); $('app-status').scrollIntoView({ block: 'nearest' }); }
+});
 $('quit-app').addEventListener('click', () => window.hanzi.quit());
 $('install-pack').addEventListener('click', async () => {
   $('install-pack').disabled = true; $('pack-error').textContent = '';

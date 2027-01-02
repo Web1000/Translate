@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, globalShortcut, ipcMain, screen, Tray, Menu, nativeImage, nativeTheme } = require('electron');
+const { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, globalShortcut, ipcMain, screen, Tray, Menu, nativeImage, nativeTheme, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createOcrWorker } = require('./ocr.cjs');
@@ -10,6 +10,7 @@ const { utilityWorker } = require('./utility-worker.cjs');
 const selection = require('./selection.cjs');
 const { SelectionHelper } = require('./selection-helper.cjs');
 const { createFocusKeeper } = require('./focus.cjs');
+const { openLink } = require('./external-links.cjs');
 const { defaults, validatePreferences, registerShortcuts } = require('./preferences.cjs');
 let main, popup, overlay, tray, workerPromise, dictionary, dictionaryLoaded = false, preferences = { ...defaults };
 let captureBusy = false, ocrBusy = false, selectionBusy = false, quitting = false, recording = false;
@@ -240,6 +241,7 @@ function installIpc() {
     if (preferences.offlineTranslationEnabled) savePreferences({ offlineTranslationEnabled: false });
     await localTranslator.stop(); await localPack.remove(); sendSettings(); return snapshot();
   });
+  ipcMain.handle('open-link', (event, name) => { trust(event, [main]); return openLink(name, url => shell.openExternal(url)); });
   ipcMain.on('quit', event => { trust(event, [main]); app.quit(); });
 }
 const userDataOverride = app.commandLine.getSwitchValue('user-data-dir');
