@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('hanzi', {
   result: () => ipcRenderer.invoke('get-result'),
   closePopup: () => ipcRenderer.send('close-popup'),
   showSettings: () => ipcRenderer.send('show-settings'),
+  openLink: name => ipcRenderer.invoke('open-link', name),
   quit: () => ipcRenderer.send('quit'),
   onResult: callback => ipcRenderer.on('result', (_event, data) => callback(data)),
   onSettings: callback => ipcRenderer.on('settings-changed', (_event, data) => callback(data)),
