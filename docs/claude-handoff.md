@@ -94,7 +94,7 @@ There is **no paid translation integration, OpenAI key control, LibreTranslate U
 - Verified pack: **119,499,668 bytes**.
 - Verified conversion revision: **`39d480d52a9ea3065a1f117adfe4dbc55de10e6f`**.
 - Verified declared source: **`Helsinki-NLP/opus-mt-zh-en`**, revision **`cf109095479db38d6df799875e34039d4938aaa6`**, **CC BY 4.0**.
-- The product installer resolves current upstream metadata, then downloads at that immutable revision; the above verified revision is not a hardcoded universal product-install pin. Research scripts have explicit revision pins.
+- The product installer pins both revisions above (`src/model-pack.cjs`): it reads metadata and downloads only at those commits, so later upstream edits do not affect installs. Changing models means verifying and updating the pins. Installed packs are checked against their own `pack.json`.
 - Installer accepts declared Apache 2.0/CC BY 4.0, or the verified expected base model's accepted license if conversion metadata omits it. Keeps attribution, source model card where needed, hashes, sizes, and `pack.json` provenance.
 - HTTPS curl downloads, bounded file/pack sizes (400 MiB product cap), checksum validation, temporary staging, backup/rename installation, cancellation. Never weaken TLS, hash, or license validation to make installation pass.
 - Preferences and packs live outside source under Electron `app.getPath('userData')`: `preferences.json` and `translation-packs/opus-zh-en-q8-v1/`. Do not hardcode a guessed Windows app-data folder name.
