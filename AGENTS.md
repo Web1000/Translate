@@ -64,6 +64,9 @@ The user wants to see every coding agent. **Don't use built-in or background
 subagents, `claude -p` or `codex exec` for coding.** Start each worker as an
 interactive session in a split in this cmux workspace.
 
+Exception: the user's scheduled cloud task may use subagents. It works from the
+"Cloud backlog" in `STATUS.md`, pushes `task/cloud-*` branches and never merges.
+
 1. Check that `CMUX_WORKSPACE_ID` and `CMUX_SURFACE_ID` are set. If not, you
    aren't inside cmux: tell the user, and don't fall back to hidden agents.
    Before the first worker, read `cmux new-split --help`. If it differs from

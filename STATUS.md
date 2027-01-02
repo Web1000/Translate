@@ -30,6 +30,22 @@ HanziKey (raised in `docs/claude-handoff.md`).
 
 None. The About buttons worker finished; its work is in 1.0.4.
 
+## Cloud backlog
+
+A cloud task runs every 5 hours, checks the project and works on the first item
+here that has no branch. It pushes `task/cloud-*` branches and never merges. The
+PM reviews, merges and batches them into the next update.
+
+1. **Stop upstream edits from breaking the language pack.** `src/model-pack.cjs`
+   reads the model's live listing on every install, so a license edit broke 1.0.2.
+   Pin the revisions already verified in `VALIDATION.md` and keep the checksum,
+   size and license checks.
+2. **Keep capture errors visible.** In `src/renderer.js`, a failed capture's
+   message in Settings is erased by the next background update, like the link
+   error fixed in 1.0.4.
+3. **Join wrapped lines from screen capture before translating.** OCR line breaks
+   split sentences and hurt translation. Keep real paragraphs and headings apart.
+
 ## Numbers (2027-01-01)
 
 | Measure | Value |
