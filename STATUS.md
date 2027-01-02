@@ -28,7 +28,9 @@ HanziKey (raised in `docs/claude-handoff.md`).
 
 ## Active workers
 
-None.
+| Task | Tool | Branch | Worktree | Surface |
+|---|---|---|---|---|
+| Rate and report buttons in About (for 1.0.4) | Claude Code | `task/about-links` | `../Translate-about-links` | `surface:1000070037` |
 
 ## Numbers (2027-01-01)
 
