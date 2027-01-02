@@ -53,7 +53,7 @@ test('About buttons send only fixed link names and show a browser failure', asyn
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     const settings = { ...defaults, dictionaryEntries: 124188, version: '1.0.3', shortcutErrors: [], warning: 'Standing warning.' };
     await page.addInitScript(settings => { window.linkCalls = []; window.hanzi = {
-      settings: async () => settings, onSettings() {},
+      settings: async () => settings, onSettings(callback) { window.pushSettings = () => callback(settings); },
       openLink: async (...args) => {
         window.linkCalls.push(args);
         if (window.failLinks) throw new Error("Error invoking remote method 'open-link': Error: Could not open your browser.");
@@ -79,11 +79,20 @@ test('About buttons send only fixed link names and show a browser failure', asyn
       const shown = await page.locator('#app-status').evaluate(status => { const box = status.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, height: innerHeight }; });
       assert.ok(shown.top >= 0 && shown.bottom <= shown.height + 1, JSON.stringify(shown));
       await page.screenshot({ path: path.resolve(__dirname, '../.cache/about-links.png') });
+      // Background updates, such as the startup pack check, must not erase it.
+      await page.evaluate(() => window.pushSettings());
+      assert.equal(await page.locator('#app-status').innerText(), 'Could not open your browser.');
       // A later success removes the failure and keeps the standing warning.
       await page.evaluate(() => { window.failLinks = false; });
       await button.click();
       await page.waitForFunction(() => document.getElementById('app-status').textContent === 'Standing warning.');
     }
+    // Leaving About also removes it.
+    await page.evaluate(() => { window.failLinks = true; });
+    await rate.click();
+    await page.waitForFunction(() => document.getElementById('app-status').textContent === 'Could not open your browser.');
+    await page.locator('[data-pane="display"]').click();
+    assert.equal(await page.locator('#app-status').innerText(), 'Standing warning.');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

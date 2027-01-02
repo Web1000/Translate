@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let settings, busy = false, activeRecording, shortcutDraft = {};
+let settings, busy = false, activeRecording, shortcutDraft = {}, linkError = '';
 const friendly = shortcut => shortcut.replace('Control', 'Ctrl').replace('Super', 'Win').split('+').join(' + ');
 const message = error => String(error?.message || error).replace(/^Error invoking remote method '[^']+': Error: /, '');
 function renderPack(value) {
@@ -38,8 +38,13 @@ function render(value) {
   renderPack(value);
   showStatus(value);
 }
+function clearLinkError() {
+  if (!linkError) return;
+  linkError = ''; if (settings) showStatus(settings);
+}
 function showStatus(value) {
-  $('app-status').textContent = value.shortcutErrors.length ? `These shortcuts are in use: ${value.shortcutErrors.map(friendly).join(', ')}. Choose new combinations in Shortcuts.` : value.warning || '';
+  // Background updates re-render Settings, so a link failure must outlive them.
+  $('app-status').textContent = linkError ? linkError : value.shortcutErrors.length ? `These shortcuts are in use: ${value.shortcutErrors.map(friendly).join(', ')}. Choose new combinations in Shortcuts.` : value.warning || '';
 }
 for (const button of document.querySelectorAll('[data-pane]')) button.addEventListener('click', () => {
   for (const pane of document.querySelectorAll('.pane')) pane.hidden = pane.id !== `pane-${button.dataset.pane}`;
@@ -47,6 +52,7 @@ for (const button of document.querySelectorAll('[data-pane]')) button.addEventLi
     nav.classList.toggle('active', nav === button);
     if (nav === button) nav.setAttribute('aria-current', 'page'); else nav.removeAttribute('aria-current');
   }
+  clearLinkError();
 });
 async function save(patch, statusId = 'app-status') {
   if (busy) return;
@@ -79,9 +85,9 @@ $('reset-shortcuts').addEventListener('click', () => { shortcutDraft = { selecti
 $('start-capture').addEventListener('click', () => window.hanzi.capture().catch(error => { $('app-status').textContent = message(error); }));
 for (const [id, name] of [['rate-app', 'rate'], ['report-problem', 'report']]) $(id).addEventListener('click', async () => {
   // Drop an earlier failure but keep any standing shortcut or settings warning.
-  if (settings) showStatus(settings);
+  clearLinkError();
   try { await window.hanzi.openLink(name); }
-  catch (error) { $('app-status').textContent = message(error); $('app-status').scrollIntoView({ block: 'nearest' }); }
+  catch (error) { linkError = message(error); $('app-status').textContent = linkError; $('app-status').scrollIntoView({ block: 'nearest' }); }
 });
 $('quit-app').addEventListener('click', () => window.hanzi.quit());
 $('install-pack').addEventListener('click', async () => {
