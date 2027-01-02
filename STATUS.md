@@ -10,7 +10,7 @@ installs, ratings and feedback, not revenue. No numeric target is set yet.
 ## Priorities
 
 1. **Get 1.0.4 into the Microsoft Store.** Language-pack downloads are broken for
-   new installs of 1.0.2, because the model's license listing changed upstream on
+   new installs of 1.0.2 and earlier, because the model's license listing changed upstream on
    2026-12-28. 1.0.3 and later fix it.
 2. **Hear from users.** 1.0.4 adds Rate and Report a problem buttons to About.
    Watch ratings and GitHub issues after it ships.
@@ -23,7 +23,8 @@ HanziKey (raised in `docs/claude-handoff.md`).
 
 - 1.0.4 is the fix from 1.0.3 plus the About buttons. Pushing it to `main`
   publishes the GitHub release once checks pass.
-- Microsoft Store: 1.0.3 was skipped. 1.0.4 goes in as one update.
+- Microsoft Store: still on 1.0.1. 1.0.4 goes in as one update. Its listing text
+  and screenshots are saved as a draft; the package still has to be uploaded.
 
 ## Active workers
 
