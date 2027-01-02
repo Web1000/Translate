@@ -21,8 +21,7 @@ HanziKey (raised in `docs/claude-handoff.md`).
 
 ## State
 
-- 1.0.4 is the fix from 1.0.3 plus the About buttons. Pushing it to `main`
-  publishes the GitHub release once checks pass.
+- `main` is 1.0.4, released on GitHub 2027-01-02 (Actions run 53322355890).
 - Microsoft Store: still on 1.0.1. 1.0.4 goes in as one update. Its listing text
   and screenshots are saved as a draft; the package still has to be uploaded.
 
