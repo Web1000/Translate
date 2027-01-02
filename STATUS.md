@@ -9,12 +9,11 @@ installs, ratings and feedback, not revenue. No numeric target is set yet.
 
 ## Priorities
 
-1. **Get 1.0.4 into the Microsoft Store.** Language-pack downloads are broken for
-   new installs of 1.0.2 and earlier, because the model's license listing changed upstream on
-   2026-12-28. 1.0.3 and later fix it.
-2. **Hear from users.** 1.0.4 adds Rate and Report a problem buttons to About.
-   Watch ratings and GitHub issues after it ships.
-3. **Get found.** Use the new demo GIF and screenshots to reach Chinese learners.
+1. **Get users.** This comes before new features. Put the demo GIF and Store link
+   in front of Chinese learners, one channel at a time, and measure each one.
+2. **Finish the 1.0.4 Store update.** The Store has 1.0.1, where language-pack
+   downloads are broken. Don't promote the app before this is live.
+3. **Automate Store updates,** then keep them rare.
 
 Later: translation accuracy, and a check that the branding is distinct from
 HanziKey (raised in `docs/claude-handoff.md`).
@@ -61,11 +60,13 @@ repo on every run, so don't read that as users.
 
 ## Growth experiments
 
-None run yet.
+- Waiting for the user's approval: a launch post for Chinese learners on Reddit,
+  to go out once 1.0.4 is live in the Store. Baseline: 3 Store installs, 6 views.
 
 ## Decisions
 
-- Batch changes into fewer updates. Only broken features get a quick release.
+- Keep updates rare: after 1.0.4, at most one a month unless something users rely
+  on is broken, or until Store submissions are fully automatic.
 - The app stays free: no paid features or API keys.
 - Windows only. No Mac version is planned.
 - The PM decides when to merge tested work to `main` and release it on GitHub,
@@ -75,6 +76,7 @@ None run yet.
 
 ## Next step
 
-Submit 1.0.4 in Partner Center using `docs/store/listing.md`; the user approves
-the final submission. Then set up automated Store submissions (needs a Microsoft
-Entra tenant) and batch further changes into one larger update.
+In Partner Center, submission 3 is a saved draft with the new listing text and
+screenshots. Upload the 1.0.4 package (from Actions run 53322355890), make it the
+offered version, save, and get the user's OK to submit. Once it is live, run the
+launch post.
