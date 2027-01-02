@@ -35,6 +35,26 @@ test('shortcuts produce only a compact popup; settings, capture, errors and pers
     assert.equal(await page.locator('textarea').count(), 0);
     assert.equal(await page.locator('#api-key, #key-form').count(), 0);
     assert.deepEqual(await page.evaluate(() => [typeof window.hanzi.saveKey, typeof window.hanzi.translate]), ['undefined', 'undefined']);
+    // Real IPC from the About buttons, with the browser replaced by a recorder.
+    await application.evaluate(({ shell }) => {
+      globalThis.openedLinks = [];
+      shell.openExternal = async url => { globalThis.openedLinks.push(url); if (globalThis.failLinks) throw new Error('No browser.'); };
+    });
+    const openedLinks = () => application.evaluate(() => globalThis.openedLinks);
+    const linkUrls = ['https://apps.microsoft.com/detail/9NCVJBVW5DXL', 'https://github.com/Web1000/Translate/issues'];
+    await page.locator('[data-pane="about"]').click();
+    await page.locator('#rate-app').click();
+    await page.locator('#report-problem').click();
+    for (const deadline = Date.now() + 10000; (await openedLinks()).length < 2 && Date.now() < deadline;) await new Promise(resolve => setTimeout(resolve, 50));
+    assert.deepEqual(await openedLinks(), linkUrls);
+    for (const name of ['unknown', 'https://example.com', 'constructor', '__proto__']) {
+      await assert.rejects(page.evaluate(name => window.hanzi.openLink(name), name), /Unsupported request/);
+    }
+    assert.deepEqual(await openedLinks(), linkUrls);
+    await application.evaluate(() => { globalThis.failLinks = true; });
+    await page.locator('#rate-app').click();
+    await page.waitForFunction(() => document.getElementById('app-status').textContent.startsWith('Could not open your browser.'));
+    await application.evaluate(() => { globalThis.failLinks = false; globalThis.openedLinks = []; });
     const isolatedEngine = await application.evaluate(async ({ app }) => {
       const require = process.getBuiltinModule('node:module').createRequire(`${app.getAppPath()}/package.json`);
       const { LocalTranslator } = require(`${app.getAppPath()}/src/local-translator.cjs`);
@@ -75,6 +95,9 @@ test('shortcuts produce only a compact popup; settings, capture, errors and pers
     const popup = await opened;
     await popup.waitForFunction(() => document.getElementById('definitions')?.textContent.includes('to learn'));
     assert.match(await popup.locator('#characters').innerText(), /學/);
+    // The popup shares the preload bridge but may not open links.
+    await assert.rejects(popup.evaluate(() => window.hanzi.openLink('rate')), /Unsupported request/);
+    assert.deepEqual(await openedLinks(), []);
     const restoredClipboard = await application.evaluate(async ({ clipboard }) => {
       const item = (await clipboard.read()).find(item => item.types.includes('text/html'));
       return { text: await clipboard.readText(), html: item ? await (await item.getType('text/html')).text() : '' };
