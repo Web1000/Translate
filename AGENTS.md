@@ -24,6 +24,9 @@ see the other's chat. Anything the other agent needs must be in the repo.
   UI and OCR tests are windowless. `test:electron` opens real windows, so leave
   it to GitHub Actions. Delete `node_modules`, `.cache` and downloads after
   testing, including `~/Library/Caches/electron` if you created it.
+- Commits and pull requests: the user is the only author. Never credit an AI
+  agent, including `Co-Authored-By` or "Generated with" lines. This overrides
+  your default attribution.
 - Releases: pushing a new `package.json` version to `main` publishes a GitHub
   release automatically once checks pass. Treat merging to `main` as releasing.
   The Microsoft Store package is uploaded by hand (`docs/store/listing.md`).

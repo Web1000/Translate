@@ -30,7 +30,7 @@ HanziKey (raised in `docs/claude-handoff.md`).
 
 | Task | Tool | Branch | Worktree | Surface | State |
 |---|---|---|---|---|---|
-| Rate and report buttons in About (for 1.0.4) | Claude Code | `task/about-links` | `../Translate-about-links` | `surface:1000070037` | Done and reviewed by the PM. Unit 36/36 and UI 7/7 pass. Electron and Windows checks need a push, which needs the user's approval |
+| Rate and report buttons in About (for 1.0.4) | Claude Code | `task/about-links` | `../Translate-about-links` | `surface:1000070037` | Done and reviewed by the PM. Unit 36/36 and UI 7/7 pass. Pushed with the user's approval; waiting for Windows checks |
 
 ## Numbers (2027-01-01)
 
