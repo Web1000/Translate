@@ -37,7 +37,8 @@ HanziKey (raised in `docs/claude-handoff.md`).
 | Measure | Value |
 |---|---|
 | Microsoft Store ratings | 0 (listed 2026-12-24) |
-| Microsoft Store installs | Unknown; only in the owner's Partner Center |
+| Microsoft Store installs | 3, from the US and Hong Kong; none are the owner's (Partner Center, 2027-01-02) |
+| Microsoft Store page views | 6 |
 | GitHub installer downloads, all versions | 7 (may include our own) |
 | GitHub page views, last 14 days | 17 from 8 visitors |
 | GitHub stars / issues | 0 / 0 |
