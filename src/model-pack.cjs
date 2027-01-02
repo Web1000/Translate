@@ -6,8 +6,11 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { EventEmitter } = require('node:events');
 const run = promisify(execFile);
-const MODEL = Object.freeze({ id: 'Xenova/opus-mt-zh-en', packId: 'opus-zh-en-q8-v1', label: 'Chinese → English · OPUS-MT int8' });
+// Both revisions are pinned so that later edits on Hugging Face cannot change
+// what gets installed. To update, verify the new revisions and change them here.
+const MODEL = Object.freeze({ id: 'Xenova/opus-mt-zh-en', revision: '39d480d52a9ea3065a1f117adfe4dbc55de10e6f', packId: 'opus-zh-en-q8-v1', label: 'Chinese → English · OPUS-MT int8' });
 const SOURCE_MODEL = 'Helsinki-NLP/opus-mt-zh-en';
+const SOURCE_REVISION = 'cf109095479db38d6df799875e34039d4938aaa6';
 const LICENSES = new Set(['apache-2.0', 'cc-by-4.0']);
 const REQUIRED = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/encoder_model_quantized.onnx', 'onnx/decoder_model_merged_quantized.onnx', 'README.md'];
 const OPTIONAL = ['generation_config.json', 'special_tokens_map.json', 'LICENSE', 'LICENSE.txt'];
@@ -102,13 +105,14 @@ class ModelPack extends EventEmitter {
     const staging = `${this.root}.partial-${randomUUID()}`;
     this.update({ phase: 'downloading', bytes: 0, totalBytes: 0, error: '' });
     try {
-      const metadata = await this.json(`https://huggingface.co/api/models/${MODEL.id}?blobs=true`, signal);
+      const metadata = await this.json(`https://huggingface.co/api/models/${MODEL.id}/revision/${MODEL.revision}?blobs=true`, signal);
       this.metadata = metadata;
       let source;
       if (!metadata.cardData?.license && metadata.cardData?.base_model === SOURCE_MODEL) {
-        source = await this.json(`https://huggingface.co/api/models/${SOURCE_MODEL}?blobs=true`, signal);
+        source = await this.json(`https://huggingface.co/api/models/${SOURCE_MODEL}/revision/${SOURCE_REVISION}?blobs=true`, signal);
         this.sourceMetadata = source;
       }
+      if (metadata.sha !== MODEL.revision || source && source.sha !== SOURCE_REVISION) throw new Error('The model host returned an unexpected revision.');
       const provenance = licenseInfo(metadata, source);
       const files = describeFiles(metadata, source), totalBytes = files.reduce((sum, file) => sum + file.size, 0);
       this.update({ totalBytes }); await fsp.mkdir(staging, { recursive: true });
@@ -160,4 +164,4 @@ class ModelPack extends EventEmitter {
     this.update({ phase: 'missing', installed: false, bytes: 0, totalBytes: 0, error: '' });
   }
 }
-module.exports = { MODEL, SOURCE_MODEL, REQUIRED, OPTIONAL, licenseInfo, describeFiles, verifyPack, digest, ModelPack };
+module.exports = { MODEL, SOURCE_MODEL, SOURCE_REVISION, REQUIRED, OPTIONAL, licenseInfo, describeFiles, verifyPack, digest, ModelPack };

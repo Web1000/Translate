@@ -4,10 +4,10 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const { createHash } = require('node:crypto');
-const { ModelPack, MODEL, SOURCE_MODEL, REQUIRED, licenseInfo, describeFiles, verifyPack } = require('../src/model-pack.cjs');
+const { ModelPack, MODEL, SOURCE_MODEL, SOURCE_REVISION, REQUIRED, licenseInfo, describeFiles, verifyPack } = require('../src/model-pack.cjs');
 function fixture() {
   const contents = Object.fromEntries(REQUIRED.map(name => [name, Buffer.from(name === 'config.json' ? '{"model_type":"marian"}' : name)]));
-  const metadata = { sha: 'a'.repeat(40), cardData: { license: 'apache-2.0' }, siblings: Object.entries(contents).map(([rfilename, data]) => ({ rfilename, size: data.length, blobId: createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'), ...(rfilename.endsWith('.onnx') ? { lfs: { size: data.length, sha256: createHash('sha256').update(data).digest('hex') } } : {}) })) };
+  const metadata = { sha: MODEL.revision, cardData: { license: 'apache-2.0' }, siblings: Object.entries(contents).map(([rfilename, data]) => ({ rfilename, size: data.length, blobId: createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'), ...(rfilename.endsWith('.onnx') ? { lfs: { size: data.length, sha256: createHash('sha256').update(data).digest('hex') } } : {}) })) };
   return { contents, metadata };
 }
 test('model manifest requires an accepted license, immutable revision, and checksums', () => {
@@ -30,13 +30,21 @@ test('conversion uses a verified declared base-model license and retains its att
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'hanzi-pack-'));
   try {
     const { metadata, contents } = fixture(); metadata.cardData = { base_model: SOURCE_MODEL };
-    const source = { ...structuredClone(metadata), id: SOURCE_MODEL, sha: 'b'.repeat(40), cardData: { license: 'cc-by-4.0' } };
+    const source = { ...structuredClone(metadata), id: SOURCE_MODEL, sha: SOURCE_REVISION, cardData: { license: 'cc-by-4.0' } };
     assert.throws(() => describeFiles(metadata), /license/);
     assert.throws(() => describeFiles({ ...metadata, cardData: { license: 'proprietary', base_model: SOURCE_MODEL } }, source), /license/);
-    const pack = new ModelPack(directory, { json: async url => url.includes(SOURCE_MODEL) ? source : metadata, download: async (url, filename) => {
+    const requests = [], downloads = [];
+    const pack = new ModelPack(directory, { json: async url => { requests.push(url); return url.includes(SOURCE_MODEL) ? source : metadata; }, download: async (url, filename) => {
+      downloads.push(url);
       const name = url.split('/resolve/')[1].split('/').slice(1).join('/'); await fs.writeFile(filename, contents[name]);
     } });
     await pack.install(); const manifest = await verifyPack(pack.root);
+    assert.deepEqual(requests, [
+      `https://huggingface.co/api/models/${MODEL.id}/revision/${MODEL.revision}?blobs=true`,
+      `https://huggingface.co/api/models/${SOURCE_MODEL}/revision/${SOURCE_REVISION}?blobs=true`
+    ]);
+    const prefixes = [`https://huggingface.co/${MODEL.id}/resolve/${MODEL.revision}/`, `https://huggingface.co/${SOURCE_MODEL}/resolve/${SOURCE_REVISION}/`];
+    assert.ok(downloads.every(url => prefixes.some(prefix => url.startsWith(prefix))));
     assert.equal(manifest.license, 'cc-by-4.0'); assert.equal(manifest.licenseSource.repository, SOURCE_MODEL);
     assert.equal((await fs.readFile(path.join(pack.root, 'SOURCE-README.md'))).toString(), contents['README.md'].toString());
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
@@ -68,5 +76,18 @@ test('checksum failure and cancellation leave no partial pack behind', async () 
     const canceled = new ModelPack(directory, { json: async () => metadata, download: async (_url, _filename, signal) => new Promise((_resolve, reject) => { signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }); setImmediate(() => canceled.cancel()); }) });
     await assert.rejects(canceled.install(), /canceled/);
     assert.equal(canceled.state.phase, 'missing'); assert.deepEqual(await fs.readdir(directory), []);
+  } finally { await fs.rm(directory, { recursive: true, force: true }); }
+});
+test('a listing for any other revision is rejected before downloading', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'hanzi-pack-'));
+  try {
+    const { metadata } = fixture(), conversion = { ...metadata, cardData: { base_model: SOURCE_MODEL } };
+    const source = { ...metadata, id: SOURCE_MODEL, sha: SOURCE_REVISION };
+    const other = 'b'.repeat(40);
+    for (const [main, base] of [[{ ...metadata, sha: other }], [conversion, { ...source, sha: other }]]) {
+      const pack = new ModelPack(directory, { json: async url => url.includes(SOURCE_MODEL) ? base : main, download: async () => assert.fail('must not download') });
+      await assert.rejects(pack.install(), /unexpected revision/);
+      assert.equal(pack.state.phase, 'error'); assert.deepEqual(await fs.readdir(directory), []);
+    }
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });
