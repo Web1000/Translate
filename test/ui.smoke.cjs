@@ -45,6 +45,48 @@ test('settings-only UI saves toggles and records shortcut keys without losing ch
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
+test('About buttons send only fixed link names and show a browser failure', async () => {
+  const browser = await chromium.launch({ ...options, headless: true });
+  try {
+    // The smallest Settings window, where the message is most easily missed.
+    const page = await browser.newPage({ viewport: { width: 740, height: 540 } });
+    const errors = []; page.on('pageerror', error => errors.push(error.message));
+    const settings = { ...defaults, dictionaryEntries: 124188, version: '1.0.3', shortcutErrors: [], warning: 'Standing warning.' };
+    await page.addInitScript(settings => { window.linkCalls = []; window.hanzi = {
+      settings: async () => settings, onSettings() {},
+      openLink: async (...args) => {
+        window.linkCalls.push(args);
+        if (window.failLinks) throw new Error("Error invoking remote method 'open-link': Error: Could not open your browser.");
+      }
+    }; }, settings);
+    await load(page, 'index.html');
+    await page.waitForFunction(() => document.getElementById('app-status').textContent === 'Standing warning.');
+    await page.getByRole('button', { name: 'About', exact: false }).first().click();
+    const rate = page.getByRole('button', { name: 'Rate Hanzi Lens', exact: true });
+    const report = page.getByRole('button', { name: 'Report a problem', exact: true });
+    await rate.click();
+    assert.deepEqual(await page.evaluate(() => window.linkCalls), [['rate']]);
+    await page.keyboard.press('Tab');
+    assert.equal(await report.evaluate(button => button === document.activeElement), true);
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await page.evaluate(() => window.linkCalls), [['rate'], ['report']]);
+    assert.equal(await page.locator('#app-status').innerText(), 'Standing warning.');
+    for (const button of [rate, report]) {
+      await page.evaluate(() => { window.failLinks = true; });
+      await button.click();
+      await page.waitForFunction(() => document.getElementById('app-status').textContent === 'Could not open your browser.');
+      // Scrolling stops on whole pixels, so allow for a fractional edge.
+      const shown = await page.locator('#app-status').evaluate(status => { const box = status.getBoundingClientRect(); return { top: box.top, bottom: box.bottom, height: innerHeight }; });
+      assert.ok(shown.top >= 0 && shown.bottom <= shown.height + 1, JSON.stringify(shown));
+      await page.screenshot({ path: path.resolve(__dirname, '../.cache/about-links.png') });
+      // A later success removes the failure and keeps the standing warning.
+      await page.evaluate(() => { window.failLinks = false; });
+      await button.click();
+      await page.waitForFunction(() => document.getElementById('app-status').textContent === 'Standing warning.');
+    }
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
 test('compact popup renders tone-colored rows in both scripts and exposes errors locally', async () => {
   const browser = await chromium.launch({ ...options, headless: true });
   try {
