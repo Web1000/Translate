@@ -5,3 +5,4 @@ resources/cedict.txt
 resources/*.tmp
 .cache/
 *.log
+.task/
