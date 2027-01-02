@@ -91,3 +91,17 @@ test('a listing for any other revision is rejected before downloading', async ()
     }
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });
+test('a pack installed from an earlier revision still verifies without a new download', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'hanzi-pack-'));
+  try {
+    const { metadata, contents } = fixture();
+    const pack = new ModelPack(directory, { json: async () => metadata, download: async (url, filename) => {
+      await fs.writeFile(filename, contents[decodeURIComponent(url.split(`/resolve/${metadata.sha}/`)[1])]);
+    } });
+    await pack.install();
+    const filename = path.join(pack.root, 'pack.json');
+    const manifest = JSON.parse(await fs.readFile(filename, 'utf8'));
+    await fs.writeFile(filename, JSON.stringify({ ...manifest, revision: 'c'.repeat(40) }));
+    assert.equal(await pack.check(), true);
+  } finally { await fs.rm(directory, { recursive: true, force: true }); }
+});
